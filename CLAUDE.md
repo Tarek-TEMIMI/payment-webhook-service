@@ -18,13 +18,7 @@ Public demo: charge an order once, for the right amount, whatever order or numbe
 
 `src/orders` idempotent creation · `src/webhooks` signature and storage · `src/worker` decision, processing, loop · `src/gateway` Stripe and the fake · `src/db` schema and migrations · `test` one file per topic
 
-## Status
-
-- T1 done: idempotent orders, signed and deduplicated webhook reception.
-- T2 done: worker (claim, verify against Stripe, apply once, retry), full and partial refunds.
-- T3 next: README, decisions, licence, secret scan, fresh-clone check, then Tarek's review before publishing.
-
-## Known limits, to state in the README
+## Known limits (the README lists the ones a reader needs)
 
 - Never run against a real Stripe account. The client is tested against a local server answering with the documented fields.
 - KWD amounts are sent in thousandths. Stripe's currencies page (read 2026-12-30) has no rule for three-decimal currencies: check with a test account.
