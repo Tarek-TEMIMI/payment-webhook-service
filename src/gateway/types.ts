@@ -4,6 +4,16 @@ export interface Payment {
   clientSecret: string | null;
 }
 
+/** The payment as the gateway has it now, reduced to what we must check. */
+export interface PaymentDetails {
+  succeeded: boolean;
+  receivedMinor: number;
+  refundedMinor: number;
+  currency: string;
+  /** The order we attached to the payment when we created it. */
+  orderId: string | null;
+}
+
 export interface CreatePaymentInput {
   orderId: string;
   amountMinor: number;
@@ -14,4 +24,5 @@ export interface PaymentGateway {
   /** Idempotent per order: calling it twice for one order returns one payment. */
   createPayment(input: CreatePaymentInput): Promise<Payment>;
   getPayment(id: string): Promise<Payment>;
+  getPaymentDetails(id: string): Promise<PaymentDetails>;
 }

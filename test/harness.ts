@@ -16,12 +16,12 @@ export function useApp() {
   const gateway = new FakeGateway();
   const app = buildApp({ db, gateway, webhooks, webhookSecret: WEBHOOK_SECRET });
 
-  beforeEach(() => db.execute(sql`truncate orders, webhook_events`));
+  beforeEach(() => db.execute(sql`truncate orders, webhook_events, fulfillments`));
   afterAll(async () => {
     await app.close();
     await pool.end();
   });
-  return { app, db, gateway };
+  return { app, db, pool, gateway };
 }
 
 export type App = ReturnType<typeof useApp>['app'];
@@ -47,4 +47,13 @@ export function deliver(app: App, payload: string, signature: string | undefined
     headers: { 'content-type': 'application/json', 'stripe-signature': signature },
     payload,
   });
+}
+
+export function chargeRefunded(paymentId: string) {
+  return {
+    id: `evt_${randomUUID()}`,
+    object: 'event',
+    type: 'charge.refunded',
+    data: { object: { id: `ch_${randomUUID()}`, object: 'charge', payment_intent: paymentId } },
+  };
 }

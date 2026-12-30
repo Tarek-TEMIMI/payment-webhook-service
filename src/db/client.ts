@@ -6,8 +6,13 @@ import * as schema from './schema.ts';
 
 export function createDb(connection: pg.PoolConfig) {
   const pool = new pg.Pool({ ...connection, connectionTimeoutMillis: 3_000 });
-  // Without a listener, a dropped idle connection would crash the process.
-  pool.on('error', (error) => console.error('idle database connection lost:', error.message));
+  // An 'error' event without a listener stops the whole process. The pool only
+  // listens to idle connections, so one lost in the middle of a transaction needs
+  // its own listener. The query in progress still fails, and its caller handles it.
+  pool.on('connect', (client) => {
+    client.on('error', (error) => console.error('database connection lost:', error.message));
+  });
+  pool.on('error', () => {}); // idle connections: already logged above
   const db = drizzle(pool, { schema, casing: 'snake_case' });
   return { db, pool };
 }
